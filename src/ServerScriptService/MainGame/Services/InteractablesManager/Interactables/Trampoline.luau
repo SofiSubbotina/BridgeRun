@@ -5,10 +5,8 @@
 -- Launches the player using LaunchVector attribute on the part.
 
 local Players       = game:GetService("Players")
-local CollectionService = game:GetService("CollectionService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Debris            = game:GetService("Debris")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -17,11 +15,12 @@ local evTrampoline = remotes:WaitForChild("TrampolineJump")
 local evSound      = remotes:WaitForChild("PlaySound")
 
 local LevelProgress = require(ServerScriptService.MainGame.Services.LevelProgress)
+local Knockback     = require(ServerScriptService.MainGame.Services.Knockback)
 
 -- ── Constants ─────────────────────────────────────────────────────────────────
 
 local DEBOUNCE_TIME    = 0.5   -- sec: cooldown per player between jumps
-local BODYVELOCITY_TTL = 0.15  -- sec: how long BodyVelocity stays before removal
+local KNOCKBACK_TIME   = 0.15  -- sec: how long the launch impulse lasts (not 0.2 like the others)
 
 -- ── Class ─────────────────────────────────────────────────────────────────────
 
@@ -58,14 +57,9 @@ function Trampoline:_onTouch(hit: BasePart)
 
 	debounce[player.UserId] = true
 
-	-- Apply launch force using BodyVelocity
+	-- Apply launch force
 	local launch = self._part:GetAttribute("LaunchVector") or Vector3.new(0, 80, 0)
-	local bv         = Instance.new("BodyVelocity")
-	bv.Velocity      = launch
-	bv.MaxForce      = Vector3.new(math.huge, math.huge, math.huge)
-	bv.P             = math.huge
-	bv.Parent        = root
-	Debris:AddItem(bv, BODYVELOCITY_TTL)
+    Knockback.Apply(root, launch, KNOCKBACK_TIME)
 
 	-- Notify all clients so they can play the jump animation on the correct character
 	evTrampoline:FireAllClients(player.UserId)

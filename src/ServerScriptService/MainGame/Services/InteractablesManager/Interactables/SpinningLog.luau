@@ -7,16 +7,16 @@
 -- (via PlankPenalty.Scatter — same helper already used for penalty walls).
 
 local Players             = game:GetService("Players")
-local Debris              = game:GetService("Debris")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local PlankPenalty = require(ServerScriptService.MainGame.Services.PlankPenalty)
 local LevelProgress = require(ServerScriptService.MainGame.Services.LevelProgress)
+local Knockback = require(ServerScriptService.MainGame.Services.Knockback)
 
 -- ── Constants ─────────────────────────────────────────────────────────────────
 
 local DEBOUNCE_TIME     = 1.5   -- sec: cooldown per player between hits
-local BODYVELOCITY_TTL  = 0.2   -- sec: how long BodyVelocity stays before removal
+local KNOCKBACK_TIME    = 0.2   -- sec: how long the knockback impulse lasts
 local PUSH_SPEED        = 55    -- studs/s: horizontal knockback strength
 local PUSH_UP           = 25    -- studs/s: vertical lift, independent of swing phase
 local MIN_LOG_SPEED     = 0.5   -- studs/s: below this, log velocity is too weak to trust as a direction
@@ -74,13 +74,7 @@ function SwingingLog:_onTouch(hit: BasePart)
 	end
 
 	local launch = pushDir * PUSH_SPEED + Vector3.new(0, PUSH_UP, 0)
-
-	local bv    = Instance.new("BodyVelocity")
-	bv.Velocity = launch
-	bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-	bv.P        = math.huge
-	bv.Parent   = root
-	Debris:AddItem(bv, BODYVELOCITY_TTL)
+    Knockback.Apply(root, launch, KNOCKBACK_TIME)
 
 	-- Non-lethal: PlankPenalty.Scatter handles the scatter effect, sound,
 	-- resetting the plank count, and the delayed re-sync so the toss

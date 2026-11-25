@@ -1,36 +1,25 @@
 --!nonstrict
 -- Geyser.luau
 -- Instantiated per-part by InteractablesManager via CollectionService tag "Geyser".
--- Works on any part regardless of where it lives in the hierarchy (per-level
--- folders, nested subfolders, etc.) — discovery is tag-based, not path-based.
---
--- Expected children on the part:
---   Beam folder (may contain nested subfolders) — the water column.
---     Beams start Enabled = false, faded in/out when triggered.
---   One ParticleEmitter (any name) — base mist/bubbling puff on trigger.
---     Rate = 0, Enabled = false at rest, fired via :Emit().
---   Sound named "GeyserSplash" — positional 3D splash, plays for everyone
---     nearby with distance falloff (not routed through a Remote).
 
 local Players      = game:GetService("Players")
-local Debris       = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local LevelProgress = require(ServerScriptService.MainGame.Services.LevelProgress)
+local Knockback     = require(ServerScriptService.MainGame.Services.Knockback)
 
 -- ── Constants ─────────────────────────────────────────────────────────────────
 
 local LAUNCH_UP_FORCE   = 130  -- studs/s
 local LAUNCH_SIDE_MIN   = 25   -- studs/s
 local LAUNCH_SIDE_MAX   = 70   -- studs/s
-
 local DEBOUNCE_TIME     = 1.0  -- sec
-local BODYVELOCITY_TTL  = 0.2  -- sec
+local KNOCKBACK_TIME    = 0.2  -- sec
 
 local CONTROL_LOCK_TIME = 0.6  -- sec: player can't steer with WASD during this
 -- window, otherwise a held movement key overrides
--- the random kick the instant BodyVelocity expires
+-- the random kick the instant the knockback expires
 
 local COLUMN_FADE_IN_TIME  = 0.12 -- sec
 local COLUMN_HOLD_TIME     = 0.25 -- sec: fully visible plateau between fades
@@ -150,13 +139,7 @@ function Geyser:_onTouch(hit: BasePart)
 	local sideVector = Vector3.new(math.cos(angle), 0, math.sin(angle)) * sideForce
 
 	local launch = Vector3.new(sideVector.X, LAUNCH_UP_FORCE, sideVector.Z)
-
-	local bv    = Instance.new("BodyVelocity")
-	bv.Velocity = launch
-	bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-	bv.P        = math.huge
-	bv.Parent   = root
-	Debris:AddItem(bv, BODYVELOCITY_TTL)
+	Knockback.Apply(root, launch, KNOCKBACK_TIME)
 
 	local savedWalkSpeed = humanoid.WalkSpeed
 	humanoid.WalkSpeed = 0
