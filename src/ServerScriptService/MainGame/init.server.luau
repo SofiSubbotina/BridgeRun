@@ -18,6 +18,7 @@ local LevelProgress      = require(script.Services.LevelProgress)
 local SpawnGate           = require(script.Services.SpawnGate)
 local CheckpointService  = require(script.Services.CheckpointService)
 local PlankPenalty       = require(script.Services.PlankPenalty)
+local JellyfishService   = require(script.Services.JellyfishService)
 
 local remotes          = ReplicatedStorage:WaitForChild("Remotes")
 local evBonusEffect    = remotes:WaitForChild("BonusEffect")
@@ -246,3 +247,5 @@ Players.PlayerRemoving:Connect(function(player)
 	LeaderboardService.Remove(player)
 	AnalyticsService.Save(player)
 end)
+
+JellyfishService.Start()
