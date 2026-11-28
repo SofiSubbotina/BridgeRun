@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local LevelProgress = require(ServerScriptService.MainGame.Services.LevelProgress)
 local Knockback     = require(ServerScriptService.MainGame.Services.Knockback)
+local SpeedEffect   = require(ServerScriptService.MainGame.Services.SpeedEffect)
 
 -- ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -141,13 +142,7 @@ function Geyser:_onTouch(hit: BasePart)
 	local launch = Vector3.new(sideVector.X, LAUNCH_UP_FORCE, sideVector.Z)
 	Knockback.Apply(root, launch, KNOCKBACK_TIME)
 
-	local savedWalkSpeed = humanoid.WalkSpeed
-	humanoid.WalkSpeed = 0
-	task.delay(CONTROL_LOCK_TIME, function()
-		if humanoid and humanoid.Parent then
-			humanoid.WalkSpeed = savedWalkSpeed
-		end
-	end)
+		SpeedEffect.Apply(player, "Geyser", 0, CONTROL_LOCK_TIME)
 
 	if self._mist then
 		self._mist:Emit(MIST_EMIT_COUNT)

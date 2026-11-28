@@ -11,6 +11,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CharacterLock = require(script.Parent.CharacterLock)
+local SpeedEffect   = require(script.Parent.SpeedEffect)
 
 local remotes       = ReplicatedStorage:WaitForChild("Remotes")
 local evPlayerReady = remotes:WaitForChild("PlayerReady")
@@ -18,7 +19,6 @@ local evPlayerReady = remotes:WaitForChild("PlayerReady")
 local SpawnGate = {}
 
 local CONFIG = {
-	WALK_SPEED = 18,
 	JUMP_POWER = 25,
 }
 
@@ -36,14 +36,14 @@ function SpawnGate.AwaitReady(player: Player, character: Model, onReady: () -> (
 	CharacterLock.Freeze(character)
 
 	local conn: RBXScriptConnection
-	conn = evPlayerReady.OnServerEvent:Connect(function(readyPlayer)
+	conn = evPlayerReady.OnServerEvent:Connect(function(readyPlayer: Player)
 		if readyPlayer ~= player then return end
 
 		pending[player.UserId] = nil
 		conn:Disconnect()
 
 		if character.Parent then
-			CharacterLock.Unfreeze(character, CONFIG.WALK_SPEED, CONFIG.JUMP_POWER)
+			CharacterLock.Unfreeze(character, SpeedEffect.GetBaseSpeed(), CONFIG.JUMP_POWER)
 		end
 
 		onReady()
