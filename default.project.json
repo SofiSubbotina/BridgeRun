@@ -34,7 +34,7 @@
         "LevelUnlocked":       { "$className": "RemoteEvent" },
         "WhirlpoolCatch":      { "$className": "RemoteEvent" },
         "GetAnalytics":        { "$className": "RemoteFunction" },
-        "LevelReset":        { "$className": "RemoteFunction" }
+        "LevelReset":        { "$className": "RemoteEvent" }
       },
 
       "Clones": {
@@ -119,6 +119,9 @@
     "$className": "Folder",
     "PlankVisualsRegistry": {
         "$path": "src/StarterPlayerScripts/Modules/PlankVisualsRegistry.luau"
+    },
+        "MirrorZones": {
+        "$path": "src/StarterPlayerScripts/Modules/MirrorZones.luau"
     }
        },
         "LevelTransitionEffect": {

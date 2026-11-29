@@ -1,5 +1,6 @@
 -- AutoRun.client.luau
 -- Forces the character forward and handles left/right steering.
+-- (swapped while inside a MirrorZone, see Modules/MirrorZones).
 -- Also syncs the trampoline flip animation across clients.
 
 local Players           = game:GetService("Players")
@@ -17,6 +18,7 @@ local remotes      = ReplicatedStorage:WaitForChild("Remotes")
 local evTrampoline = remotes:WaitForChild("TrampolineJump")
 
 local CountdownState = require(ReplicatedStorage:WaitForChild("CountdownState"))
+local MirrorZones    = require(player:WaitForChild("PlayerScripts"):WaitForChild("Modules"):WaitForChild("MirrorZones"))
 
 local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
@@ -96,6 +98,11 @@ RunService.RenderStepped:Connect(function()
 			or UserInputService:IsKeyDown(Enum.KeyCode.Right)
 		if left  then moveX = -1 end
 		if right then moveX =  1 end
+	end
+
+    -- Inside a mirror zone left and right are swapped.
+	if MirrorZones.IsMirrored(hrp.Position) then
+		moveX = -moveX
 	end
 
 	local dir = fwd + right_ * moveX * 0.6
