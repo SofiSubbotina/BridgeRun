@@ -169,6 +169,8 @@
         "$properties": { "ResetOnSpawn": false },
         "LeaderboardLocal": {
           "$path": "src/StarterGui/LeaderboardGui/Leaderboard.client.luau"
+            }
+      },
 
                 "MirrorHintGui": {
         "$className": "ScreenGui",
