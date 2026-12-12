@@ -34,13 +34,14 @@ local evLevelReset     = remotes:WaitForChild("LevelReset")
 -- Plank amounts keyed by template instance, used to validate pickup events.
 -- A negative "Planks" attribute marks a rotten plank: picking it up takes
 -- planks away instead of adding them (see the pickup handler below).
--- PlanksTemplate is organised into per-level sub-folders (Level1, Level2, …).
-local planksTemplate = ReplicatedStorage
+-- PickupsTemplate is organised into per-level sub-folders (Level1, Level2, …).
+-- Each part's attributes define its type: "Planks" (negative = rotten plank).
+local pickupsTemplate = ReplicatedStorage
 	:WaitForChild("Clones")
-	:WaitForChild("PlanksTemplate")
+	:WaitForChild("PickupsTemplate")
 
 local templateData = {}
-for _, levelFolder in ipairs(planksTemplate:GetChildren()) do
+for _, levelFolder in ipairs(pickupsTemplate:GetChildren()) do
 	local levelId = tonumber(levelFolder.Name:match("^Level(%d+)$")) or 1
 	for _, part in ipairs(levelFolder:GetDescendants()) do
 		if not part:IsA("BasePart") then continue end

@@ -1,6 +1,6 @@
 -- PersonalPlanks.client.luau
 -- Manages the local player's collectible plank pickups.
--- Planks are organised by level under PlanksTemplate/Level1, Level2, etc.
+-- Planks are organised by level under PickupsTemplate/Level1, Level2, etc.
 -- Only planks belonging to unlocked levels are shown and interactable.
 
 local Players           = game:GetService("Players")
@@ -15,9 +15,9 @@ local evReady         = remotes:WaitForChild("ClientReady")
 local evLevelUnlocked = remotes:WaitForChild("LevelUnlocked")
 local evLevelReset    = remotes:WaitForChild("LevelReset")
 
-local planksTemplate = ReplicatedStorage
+local pickupsTemplate = ReplicatedStorage
 	:WaitForChild("Clones")
-	:WaitForChild("PlanksTemplate")
+	:WaitForChild("PickupsTemplate")
 
 -- Per-player folder keeps workspace tidy and avoids name collisions.
 local planksFolder = workspace:FindFirstChild("PersonalPlanks_" .. player.UserId)
@@ -83,7 +83,7 @@ end
 
 -- Builds pool entries from a single level folder.
 local function buildPoolForLevel(levelFolder, levelId)
-	for _, template in ipairs(levelFolder:GetChildren()) do
+	for _, template in ipairs(levelFolder:GetDescendants()) do
 		if not template:IsA("BasePart") then continue end
 		local amount = template:GetAttribute("Planks") or 1
 
@@ -107,9 +107,9 @@ local function buildPoolForLevel(levelFolder, levelId)
 	end
 end
 
--- Builds pool entries for all level folders found in PlanksTemplate.
+-- Builds pool entries for all level folders found in PickupsTemplate.
 local function buildPool()
-	for _, levelFolder in ipairs(planksTemplate:GetChildren()) do
+	for _, levelFolder in ipairs(pickupsTemplate:GetChildren()) do
 		local levelId = tonumber(levelFolder.Name:match("^Level(%d+)$"))
 		if levelId then
 			buildPoolForLevel(levelFolder, levelId)

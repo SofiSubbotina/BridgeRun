@@ -18,10 +18,6 @@ local evPlayerReady = remotes:WaitForChild("PlayerReady")
 
 local SpawnGate = {}
 
-local CONFIG = {
-	JUMP_POWER = 25,
-}
-
 -- pending[userId] = the connection currently waiting for that player's
 -- next PlayerReady signal.
 local pending: { [number]: RBXScriptConnection } = {}
@@ -43,7 +39,7 @@ function SpawnGate.AwaitReady(player: Player, character: Model, onReady: () -> (
 		conn:Disconnect()
 
 		if character.Parent then
-			CharacterLock.Unfreeze(character, SpeedEffect.GetBaseSpeed(), CONFIG.JUMP_POWER)
+			CharacterLock.Unfreeze(character, SpeedEffect.GetBaseSpeed(), SpeedEffect.GetBaseJumpPower())
 		end
 
 		onReady()
