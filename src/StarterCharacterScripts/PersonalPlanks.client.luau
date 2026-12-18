@@ -37,7 +37,7 @@ local HIDE_POS      = CFrame.new(0, -500, 0) -- off-map position for inactive pa
 
 -- ── Billboard ─────────────────────────────────────────────────────────────
 
-local function attachBillboard(part, amount)
+local function attachBillboard(part, iconText, amount)
 	if part:FindFirstChild("PlankBillboard") then return end
 
 	local bb = Instance.new("BillboardGui")
@@ -65,7 +65,7 @@ local function attachBillboard(part, amount)
 	icon.Size                   = UDim2.new(0, 28, 1, 0)
 	icon.Position               = UDim2.new(0, 2, 0, 0)
 	icon.BackgroundTransparency = 1
-	icon.Text                   = "🪵"
+	icon.Text                   = iconText
 	icon.TextScaled             = true
 
 	local label = Instance.new("TextLabel", bg)
@@ -85,7 +85,8 @@ end
 local function buildPoolForLevel(levelFolder, levelId)
 	for _, template in ipairs(levelFolder:GetDescendants()) do
 		if not template:IsA("BasePart") then continue end
-		local amount = template:GetAttribute("Planks") or 1
+		local charge = template:GetAttribute("Charge")
+		local amount = template:GetAttribute("Planks") or (charge and 0 or 1)
 
 		local part = template:Clone()
 		part.Anchored   = true
@@ -94,7 +95,11 @@ local function buildPoolForLevel(levelFolder, levelId)
 		part.CFrame     = HIDE_POS
 		part.Parent     = planksFolder
 
-		attachBillboard(part, amount)
+		if charge then
+			attachBillboard(part, "⚡", charge)
+		else
+		    attachBillboard(part, "🪵", amount)
+        end 
 
 		table.insert(pool, {
 			part         = part,

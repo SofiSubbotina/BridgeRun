@@ -34,7 +34,9 @@
         "LevelUnlocked":       { "$className": "RemoteEvent" },
         "WhirlpoolCatch":      { "$className": "RemoteEvent" },
         "GetAnalytics":        { "$className": "RemoteFunction" },
-        "LevelReset":        { "$className": "RemoteEvent" }
+        "LevelReset":        { "$className": "RemoteEvent" },
+        "ChargeUpdate":        { "$className": "RemoteEvent" },
+        "ChargeActivate":      { "$className": "RemoteEvent" }
       },
 
       "Clones": {
@@ -172,7 +174,7 @@
             }
       },
 
-                "MirrorHintGui": {
+        "MirrorHintGui": {
         "$className": "ScreenGui",
         "$properties": { "ResetOnSpawn": false },
         "MirrorHintLocal": {

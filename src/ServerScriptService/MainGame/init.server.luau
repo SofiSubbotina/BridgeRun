@@ -18,6 +18,7 @@ local LevelProgress      = require(script.Services.LevelProgress)
 local SpawnGate           = require(script.Services.SpawnGate)
 local CheckpointService  = require(script.Services.CheckpointService)
 local PlankPenalty       = require(script.Services.PlankPenalty)
+local ChargeService      = require(script.Services.ChargeService)
 local JellyfishService   = require(script.Services.JellyfishService)
 
 local remotes          = ReplicatedStorage:WaitForChild("Remotes")
@@ -31,11 +32,10 @@ local evReady          = remotes:WaitForChild("ClientReady")
 local evStartCountdown = remotes:WaitForChild("StartCountdown")
 local evLevelReset     = remotes:WaitForChild("LevelReset")
 
--- Plank amounts keyed by template instance, used to validate pickup events.
--- A negative "Planks" attribute marks a rotten plank: picking it up takes
--- planks away instead of adding them (see the pickup handler below).
+-- Pickup data keyed by template instance, used to validate pickup events.
 -- PickupsTemplate is organised into per-level sub-folders (Level1, Level2, …).
--- Each part's attributes define its type: "Planks" (negative = rotten plank).
+-- A part's attributes define its type: "Planks" (negative = rotten plank: takes
+-- planks away, see the pickup handler) or "Charge" (fills the jump charge).
 local pickupsTemplate = ReplicatedStorage
 	:WaitForChild("Clones")
 	:WaitForChild("PickupsTemplate")
@@ -45,8 +45,10 @@ for _, levelFolder in ipairs(pickupsTemplate:GetChildren()) do
 	local levelId = tonumber(levelFolder.Name:match("^Level(%d+)$")) or 1
 	for _, part in ipairs(levelFolder:GetDescendants()) do
 		if not part:IsA("BasePart") then continue end
+		local charge = part:GetAttribute("Charge")
 		templateData[part] = {
-		amount = part:GetAttribute("Planks") or 1,
+		amount = part:GetAttribute("Planks") or (charge and 0 or 1),
+		charge   = charge or 0,
 		position = part.Position,
 		levelId  = levelId,
 		}
@@ -83,6 +85,7 @@ end
 
 local function setupCharacter(player, character)
 	PlankService.Init(player)
+	ChargeService.Init(player)
 
 	local root     = character:WaitForChild("HumanoidRootPart")
 	local humanoid = character:WaitForChild("Humanoid")
@@ -180,9 +183,16 @@ Players.PlayerAdded:Connect(function(player)
 			return
 		end
 
-		PlankService.Add(player, template.amount)
-		syncPlanks(player)
-		evCollect:FireClient(player, template.amount)
+		if template.charge > 0 then
+			ChargeService.Add(player, template.charge)
+			evBonusEffect:FireClient(player, "bonus", string.format("+%d ⚡", template.charge), "BonusSound")
+		end
+
+		if template.amount > 0 then
+		    PlankService.Add(player, template.amount)
+		    syncPlanks(player)
+		    evCollect:FireClient(player, template.amount)
+		end
 	end)
 
 	local firstSpawn = true
@@ -244,6 +254,7 @@ Players.PlayerRemoving:Connect(function(player)
 	collectedPlanks[player.UserId] = nil
 	BridgeService.FullCleanup(player)
 	PlankService.Cleanup(player)
+	ChargeService.Cleanup(player)
 	BonusService.Cleanup(player)
 	LeaderboardService.Remove(player)
 	AnalyticsService.Save(player)
